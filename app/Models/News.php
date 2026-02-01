@@ -10,7 +10,9 @@ class News extends Model
     protected $primaryKey = 'news_id';
     protected $fillable = [
         'title',
+        'author',
         'image',
-        'content'
+        'content',
+        'status',
     ];
 }

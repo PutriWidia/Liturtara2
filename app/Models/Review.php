@@ -6,15 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
-    protected $fillable = ['case_id', 'reviewer_id', 'rating', 'comment'];
-
-    public function case()
-    {
-        return $this->belongsTo(Cases::class);
-    }
+    protected $fillable = [
+        'solution_id',
+        'reviewer_id',
+        'comment',
+        'status',
+        'admin_note',
+    ];
 
     public function reviewer()
     {
         return $this->belongsTo(User::class, 'reviewer_id');
+    }
+
+    // 🔗 ke solution
+    public function solution()
+    {
+        return $this->belongsTo(Solution::class);
     }
 }

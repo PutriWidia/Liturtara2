@@ -24,44 +24,41 @@ class AuthController extends Controller
         return view('auth.email-verification');
     }
 
-    public function VerifyEmail($id, $hash)
+    public function VerifyEmail(EmailVerificationRequest $request)
     {
-        $user = User::findOrFail($id);
-        // if ($user->hasVerifiedEmail()) {
-        //     return redirect($this->redirectToDashboard($user));
-        // }
-
-        if ($user->markEmailAsVerified()) {
-            event(new Verified($user));
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect($this->redirectToDashboard($request->user()));
         }
 
-        Auth::login($user);
+        if ($request->user()->markEmailAsVerified()) {
+            event(new Verified($request->user()));
+        }
 
-        return redirect('/')
+        return redirect($this->redirectToDashboard($request->user()))
             ->with('verified', true);
     }
 
     // resending email verification
-    // public function VerifyHandler(Request $request)
-    // {
-    //     if ($request->user()->hasVerifiedEmail()) {
-    //         return redirect($this->redirectToDashboard($request->user()));
-    //     }
+    public function VerifyHandler(Request $request)
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect($this->redirectToDashboard($request->user()));
+        }
 
-    //     $request->user()->sendEmailVerificationNotification();
+        $request->user()->sendEmailVerificationNotification();
 
-    //     return back()->with('message', 'Verification link sent!');
-    // }
+        return back()->with('message', 'Verification link sent!');
+    }
 
-    // protected function redirectToDashboard($user)
-    // {
-    //     return match ($user->role) {
-    //         'case owner' => route('caseowner.dashboard'),
-    //         'talent' => route('talent.dashboard'),
-    //         'reviewer' => route('reviewer.dashboard'),
-    //         default => '/',
-    //     };
-    // }
+    protected function redirectToDashboard($user)
+    {
+        return match ($user->role) {
+            'case owner' => route('caseowner.dashboard'),
+            'talent' => route('talent.dashboard'),
+            'reviewer' => route('reviewer.dashboard'),
+            default => '/',
+        };
+    }
 
     // RESET PASSWORD
     public function PasswordEmail(Request $request)
@@ -127,13 +124,10 @@ class AuthController extends Controller
     public function RedirectToGoogle($role)
     {
         session()->put('role', $role);
-        // dd(session('role'));
-        // dd(Socialite::driver('google')->redirect());
         return Socialite::driver('google')->redirect();
     }
     public function HandleGoogleCallback()
     {
-        // dd('here');
         try {
             $googleUser = Socialite::driver('google')->user();
             $role = session('role');
@@ -198,7 +192,5 @@ class AuthController extends Controller
             })->with('error', "Failed to login as a {$role}");
         }
     }
-
-
 
 }
